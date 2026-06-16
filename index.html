@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cellaria – klickbar prototyp</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+<style>
+  :root{
+    --bg:#f4f2ec; --surface:#ffffff; --surface2:#f6f4ee; --line:rgba(0,0,0,.10); --line2:rgba(0,0,0,.18);
+    --tx:#1f1d1a; --tx2:#6c6a64; --tx3:#9a988f;
+    --green:#3b7d2f; --green-bg:#eaf3de; --green-bd:#9fc46a;
+    --amber:#9a6310; --amber-bg:#faeeda; --amber-bd:#e7b257;
+    --red:#a32d2d; --red-bg:#fbeaea; --red-bd:#e09595;
+    --accent:#6d2235; --accent-bg:#f6e9ee;
+    --radius:12px; --radius-sm:8px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:var(--font);color:var(--tx);-webkit-font-smoothing:antialiased}
+  .page{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:28px 16px 48px}
+  .intro{max-width:360px;text-align:center;margin-bottom:18px}
+  .intro h1{font-size:20px;font-weight:600;margin:0 0 4px;letter-spacing:.01em}
+  .intro p{font-size:13px;color:var(--tx2);margin:0;line-height:1.6}
+  .phone{width:360px;max-width:100%;height:740px;background:var(--surface);border:1px solid var(--line2);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.12);position:relative}
+  .notch{height:30px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--tx3);flex-shrink:0}
+  .body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .screen{display:none;animation:fade .18s ease}
+  .screen.on{display:block}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .pad{padding:0 16px}
+  .htitle{font-size:21px;font-weight:600;letter-spacing:.01em}
+  .row-between{display:flex;align-items:center;justify-content:space-between}
+  .muted{color:var(--tx2)} .hint{color:var(--tx3)}
+  .search{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:9px 11px;margin-top:12px}
+  .search i{font-size:16px;color:var(--tx3)} .search span{font-size:13px;color:var(--tx3)}
+  .chips{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}
+  .chip{font-size:12px;padding:5px 11px;border-radius:20px;border:1px solid var(--line);background:var(--surface);cursor:pointer;color:var(--tx2)}
+  .chip.on{background:var(--tx);color:#fff;border-color:var(--tx)}
+  .item{display:flex;gap:11px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer;background:var(--surface)}
+  .item:hover{background:var(--surface2)}
+  .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+  .iname{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .isub{font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .iyear{font-size:12px;color:var(--tx3)}
+  .banner{padding:15px 16px;display:flex;align-items:center;justify-content:space-between}
+  .banner .lbl{font-size:12px} .banner .win{font-size:14px;font-weight:600}
+  .kv{width:100%;font-size:13px;border-collapse:collapse}
+  .kv td{padding:5px 0;vertical-align:top}
+  .kv td:first-child{color:var(--tx2)} .kv td:last-child{text-align:right}
+  .metric{background:var(--surface2);border-radius:var(--radius-sm);padding:11px 13px;flex:1;min-width:0}
+  .metric .ml{font-size:11px;color:var(--tx2)} .metric .mv{font-size:18px;font-weight:600;margin-top:2px}
+  .qrbox{display:flex;align-items:center;gap:11px;background:var(--surface2);border-radius:var(--radius-sm);padding:12px;margin-top:14px}
+  .qrbox i{font-size:40px}
+  .btn{border:1px solid var(--line2);background:var(--surface);border-radius:var(--radius-sm);padding:11px;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-family:var(--font);color:var(--tx)}
+  .btn:hover{background:var(--surface2)}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn.primary:hover{opacity:.92}
+  .back{display:flex;align-items:center;gap:9px;padding:12px 16px;cursor:pointer}
+  .back i{font-size:19px;color:var(--tx2)}
+  .seg{display:flex;background:var(--surface2);border-radius:var(--radius-sm);padding:3px;margin:14px 16px}
+  .seg button{flex:1;border:none;background:transparent;border-radius:6px;padding:8px;font-size:12px;cursor:pointer;color:var(--tx2);font-family:var(--font)}
+  .seg button.on{background:var(--surface);color:var(--tx);border:1px solid var(--line)}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--line)}
+  .toggle-row span{font-size:13px}
+  .tg{width:40px;height:23px;border-radius:12px;background:var(--surface2);border:1px solid var(--line2);position:relative;cursor:pointer;flex-shrink:0}
+  .tg.on{background:var(--green);border-color:var(--green)}
+  .tg .k{position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;transition:left .12s}
+  .tg.on .k{left:19px}
+  .preview-wrap{margin:0 16px}
+  .listing{border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px;margin-bottom:11px;cursor:pointer;background:var(--surface)}
+  .listing:hover{border-color:var(--line2)}
+  .tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 9px;border-radius:20px}
+  .nav{display:flex;border-top:1px solid var(--line);flex-shrink:0;background:var(--surface)}
+  .nav button{flex:1;border:none;background:transparent;padding:9px 0 11px;font-size:10px;color:var(--tx3);cursor:pointer;font-family:var(--font)}
+  .nav button i{font-size:21px;display:block;margin-bottom:2px}
+  .nav button.on{color:var(--tx)}
+  .toast{position:absolute;left:50%;bottom:80px;transform:translateX(-50%) translateY(10px);background:var(--tx);color:#fff;font-size:13px;padding:10px 16px;border-radius:22px;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap;z-index:5}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .bar-track{position:relative;height:9px;background:var(--surface2);border-radius:5px;margin:7px 0 4px}
+  .bar-fill{position:absolute;top:0;bottom:0;border-radius:5px;opacity:.9}
+  .bar-now{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--tx)}
+  .regbar{height:8px;border-radius:4px;background:var(--accent);opacity:.85}
+  .shelf{margin:16px 16px 0}
+  .shelf-label{font-size:11px;color:var(--tx3);margin-bottom:9px}
+  .shelf-ledge{background:var(--surface2);border:1px solid var(--line);border-bottom-width:4px;border-radius:var(--radius-sm);padding:14px 12px 16px;display:flex;gap:11px;flex-wrap:wrap}
+  .device{border-radius:9px;padding:6px 6px 0;background:#d7d4cb;box-shadow:0 2px 7px rgba(0,0,0,.13);cursor:pointer}
+  .device:hover{box-shadow:0 4px 12px rgba(0,0,0,.18)}
+  .device .screen-in{border-radius:5px;padding:9px 10px;min-height:82px;display:flex;flex-direction:column;justify-content:space-between}
+  .device .clip{height:8px;margin:5px auto 0;width:42%;background:#b7b4ab;border-radius:0 0 5px 5px}
+  a{color:inherit}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="intro">
+    <h1>Cellaria</h1>
+    <p>Klickbar prototyp. Klicka runt fritt — välj ett vin, pusha en etikett, kika på marknad och portfölj. Skicka den här filen till din kollega så öppnar hen den i sin webbläsare.</p>
+  </div>
+
+  <div class="phone">
+    <div class="notch">9:41</div>
+    <div class="body">
+
+      <!-- SAMLING -->
+      <section class="screen on" id="s-samling">
+        <div class="pad" style="padding-top:14px">
+          <div class="row-between">
+            <span class="htitle">Min vinkyl</span>
+            <i class="ti ti-adjustments-horizontal" style="font-size:20px;color:var(--tx2)"></i>
+          </div>
+          <div class="search"><i class="ti ti-search"></i><span>Sök gård, distrikt, druva…</span></div>
+          <div class="chips" id="chips">
+            <div class="chip on" data-f="alla">Alla</div>
+            <div class="chip" data-f="green"><span class="dot" style="background:var(--green);display:inline-block;margin-right:5px"></span>Klar</div>
+            <div class="chip" data-f="orange"><span class="dot" style="background:var(--amber);display:inline-block;margin-right:5px"></span>Snart</div>
+            <div class="chip" data-f="red"><span class="dot" style="background:var(--red);display:inline-block;margin-right:5px"></span>Lagra</div>
+          </div>
+          <div class="row-between" style="margin-top:11px">
+            <span class="hint" style="font-size:12px" id="count-lbl">47 flaskor</span>
+            <span class="hint" style="font-size:12px">Sorterat: drick först</span>
+          </div>
+        </div>
+        <div id="list" style="margin-top:8px"></div>
+      </section>
+
+      <!-- DETALJ -->
+      <section class="screen" id="s-detalj"></section>
+
+      <!-- KONFIG -->
+      <section class="screen" id="s-konfig">
+        <div class="back" onclick="go('detalj','tab-samling')"><i class="ti ti-arrow-left"></i><span class="muted" style="font-size:14px">Tillbaka</span></div>
+        <div class="pad"><div class="htitle" style="font-size:18px">Etikett</div><div class="muted" style="font-size:12px" id="kf-wine">—</div></div>
+        <div class="seg" id="dest">
+          <button class="on" data-d="eink"><i class="ti ti-device-tablet" style="font-size:14px;vertical-align:-2px;margin-right:4px"></i>E-ink display</button>
+          <button data-d="print"><i class="ti ti-printer" style="font-size:14px;vertical-align:-2px;margin-right:4px"></i>Klisteretikett</button>
+        </div>
+        <div class="hint" style="font-size:11px;padding:2px 16px 4px">Förhandsvisning</div>
+        <div class="preview-wrap" id="kf-preview"></div>
+        <div class="hint" style="font-size:11px;padding:14px 16px 4px">Visa på etiketten</div>
+        <div id="kf-fields"></div>
+        <div class="pad" style="padding:16px 16px 22px">
+          <button class="btn primary" id="kf-send" style="width:100%"><i class="ti ti-send"></i><span id="kf-send-t">Pusha till display på hylla B3</span></button>
+        </div>
+      </section>
+
+      <!-- MARKNAD -->
+      <section class="screen" id="s-marknad">
+        <div class="pad" style="padding-top:14px">
+          <span class="htitle">Marknad</span>
+          <div class="search"><i class="ti ti-search"></i><span>Sök vin att köpa, byta eller sälja…</span></div>
+          <div class="chips">
+            <div class="chip on">Alla</div><div class="chip">Köp</div><div class="chip">Byt</div><div class="chip">Sälj</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:7px;background:var(--accent-bg);border-radius:var(--radius-sm);padding:9px 11px;margin-top:12px">
+            <i class="ti ti-shield-check" style="font-size:17px;color:var(--accent)"></i>
+            <span style="font-size:11px;color:var(--accent)">Säker, anonym koppling mellan parterna. Cellaria förmedlar — 2 % på affären.</span>
+          </div>
+        </div>
+        <div id="market" style="padding:14px 16px 16px"></div>
+      </section>
+
+      <!-- LISTING -->
+      <section class="screen" id="s-listing"></section>
+
+      <!-- PORTFÖLJ -->
+      <section class="screen" id="s-portfolj">
+        <div class="pad" style="padding-top:14px">
+          <span class="htitle">Portfölj</span>
+          <div class="muted" style="font-size:12px;margin-top:2px">Hela samlingen · uppdaterad idag</div>
+          <div style="display:flex;gap:9px;margin-top:14px">
+            <div class="metric"><div class="ml">Marknadsvärde nu</div><div class="mv">312 400 kr</div></div>
+            <div class="metric"><div class="ml">Inköpsvärde</div><div class="mv">238 900 kr</div></div>
+          </div>
+          <div style="display:flex;gap:9px;margin-top:9px">
+            <div class="metric"><div class="ml">Orealiserad vinst</div><div class="mv" style="color:var(--green)">+73 500 kr</div></div>
+            <div class="metric"><div class="ml">Antal flaskor</div><div class="mv">487</div></div>
+          </div>
+          <div class="hint" style="font-size:11px;margin-top:18px">Värde per distrikt</div>
+          <div id="regions" style="margin-top:8px"></div>
+          <div class="hint" style="font-size:11px;margin-top:18px">Redo att handlas med nu</div>
+          <div id="ready" style="margin-top:6px"></div>
+          <div style="height:18px"></div>
+        </div>
+      </section>
+
+      <!-- HYLLA -->
+      <section class="screen" id="s-hylla"></section>
+
+      <!-- KONTO -->
+      <section class="screen" id="s-konto">
+        <div class="pad" style="padding-top:14px">
+          <span class="htitle">Konto</span>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:16px">
+            <div style="width:50px;height:50px;border-radius:50%;background:var(--accent-bg);display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--accent)">HK</div>
+            <div><div style="font-size:15px;font-weight:500">Hannes K.</div><div class="muted" style="font-size:12px">Samlare · Småland</div></div>
+          </div>
+          <div style="margin-top:18px">
+            <div class="toggle-row"><span><i class="ti ti-device-tablet" style="font-size:16px;vertical-align:-2px;margin-right:8px"></i>Anslutna displayer</span><span class="hint" style="font-size:13px">12 ›</span></div>
+            <div class="toggle-row"><span><i class="ti ti-map-pin" style="font-size:16px;vertical-align:-2px;margin-right:8px"></i>Smakprofil & plats</span><span class="hint" style="font-size:13px">›</span></div>
+            <div class="toggle-row"><span><i class="ti ti-receipt" style="font-size:16px;vertical-align:-2px;margin-right:8px"></i>Affärshistorik</span><span class="hint" style="font-size:13px">›</span></div>
+            <div class="toggle-row"><span><i class="ti ti-bell" style="font-size:16px;vertical-align:-2px;margin-right:8px"></i>Aviseringar om dryckesfönster</span><div class="tg on"><div class="k"></div></div></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="nav" id="nav">
+      <button class="on" id="tab-samling" onclick="tab('samling')"><i class="ti ti-bottle"></i>Samling</button>
+      <button id="tab-hylla" onclick="tab('hylla')"><i class="ti ti-versions"></i>Hylla</button>
+      <button id="tab-marknad" onclick="tab('marknad')"><i class="ti ti-arrows-exchange"></i>Marknad</button>
+      <button id="tab-portfolj" onclick="tab('portfolj')"><i class="ti ti-chart-pie"></i>Portfölj</button>
+      <button id="tab-konto" onclick="tab('konto')"><i class="ti ti-user"></i>Konto</button>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+
+<script>
+const WINES=[
+ {id:0,name:"Chablis 1er Cru",vint:2021,gard:"William Fèvre",dist:"Bourgogne",land:"Frankrike",grape:"Chardonnay",score:"JS 93",status:"green",win:"2024–2028",buy:380,now:410,start:2024,end:2028,shelf:"A1"},
+ {id:1,name:"Riesling Kabinett",vint:2020,gard:"Dr. Loosen",dist:"Mosel",land:"Tyskland",grape:"Riesling",score:"JS 92",status:"green",win:"2023–2030",buy:210,now:230,start:2023,end:2030,shelf:"A4"},
+ {id:2,name:"Champagne Grand Cru",vint:2015,gard:"Pierre Péters",dist:"Champagne",land:"Frankrike",grape:"Chardonnay",score:"JS 95",status:"green",win:"2024–2032",buy:690,now:760,start:2024,end:2032,shelf:"A6"},
+ {id:3,name:"Châteauneuf-du-Pape",vint:2018,gard:"Vieux Télégraphe",dist:"Rhône",land:"Frankrike",grape:"Grenache-blend",score:"RP 94",status:"orange",win:"2026–2034",buy:540,now:620,start:2026,end:2034,shelf:"B1"},
+ {id:4,name:"Barolo Riserva",vint:2016,gard:"Giacomo Conterno",dist:"Piemonte",land:"Italien",grape:"Nebbiolo",score:"RP 97",status:"red",win:"2028–2045",buy:1200,now:1850,start:2028,end:2045,shelf:"B3"},
+ {id:5,name:"Brunello di Montalcino",vint:2017,gard:"Biondi-Santi",dist:"Toscana",land:"Italien",grape:"Sangiovese",score:"RP 95",status:"red",win:"2029–2042",buy:1450,now:2100,start:2029,end:2042,shelf:"B5"},
+ {id:6,name:"Côte-Rôtie",vint:2019,gard:"Guigal",dist:"Rhône",land:"Frankrike",grape:"Syrah",score:"RP 93",status:"orange",win:"2025–2035",buy:620,now:680,start:2025,end:2035,shelf:"B2"}
+];
+const NOW=2026;
+const SC={
+ green:{tx:"var(--green)",bg:"var(--green-bg)",bd:"var(--green-bd)",word:"Klar att dricka",sub:"Drick nu",icon:"circle-check"},
+ orange:{tx:"var(--amber)",bg:"var(--amber-bg)",bd:"var(--amber-bd)",word:"Drick snart",sub:"Ok, men inte länge till",icon:"clock"},
+ red:{tx:"var(--red)",bg:"var(--red-bg)",bd:"var(--red-bd)",word:"Lagra vidare",sub:"Drick ej än",icon:"lock"}
+};
+let filter="alla", selId=4, dest="eink";
+const fieldDefs=[
+ {k:"gard",label:"Gård",on:true},{k:"dist",label:"Distrikt",on:true},{k:"grape",label:"Druva",on:true},
+ {k:"score",label:"Betyg (RP/JS)",on:true},{k:"win",label:"Dryckesfönster",on:true},{k:"status",label:"Status-färg",on:true},
+ {k:"qr",label:"QR-kod",on:true},{k:"buy",label:"Inköpspris",on:false},{k:"shelf",label:"Hyllplats",on:false}
+];
+const fstate={}; fieldDefs.forEach(f=>fstate[f.k]=f.on);
+
+function screen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById('s-'+id).classList.add('on');document.querySelector('.body').scrollTop=0;}
+function setTab(t){document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('on'));const el=document.getElementById('tab-'+t);if(el)el.classList.add('on');}
+function tab(t){screen(t);setTab(t);if(t==='samling')renderList();if(t==='marknad')renderMarket();if(t==='portfolj')renderPortfolio();if(t==='hylla')renderShelf();}
+function go(id,tabId){screen(id);if(tabId)setTab(tabId.replace('tab-',''));}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1900);}
+
+function renderList(){
+ const wines=WINES.filter(w=>filter==='alla'||w.status===filter).sort((a,b)=>a.start-b.start);
+ document.getElementById('count-lbl').textContent=wines.length+(filter==='alla'?' flaskor':' träffar');
+ document.getElementById('list').innerHTML=wines.map(w=>{const s=SC[w.status];return `
+   <div class="item" onclick="openDetail(${w.id})">
+     <span class="dot" style="background:${s.tx}"></span>
+     <div style="flex:1;min-width:0"><div class="iname">${w.name} ${w.vint}</div><div class="isub">${w.gard} · ${w.dist}</div></div>
+     <div style="text-align:right"><div class="iyear">${w.win.split('–')[0]}</div><div class="iyear" style="font-size:10px">hylla ${w.shelf}</div></div>
+   </div>`;}).join('');
+}
+function windowBar(w){const lo=2022,hi=2046,sp=hi-lo;const l=(w.start-lo)/sp*100,wd=(w.end-w.start)/sp*100,np=(NOW-lo)/sp*100;const s=SC[w.status];
+ return `<div class="bar-track"><div class="bar-fill" style="left:${l}%;width:${wd}%;background:${s.tx}"></div><div class="bar-now" style="left:${np}%"></div></div>
+ <div class="row-between" style="font-size:10px;color:var(--tx3)"><span>${lo}</span><span>nu ${NOW}</span><span>${hi}</span></div>`;}
+function openDetail(id){selId=id;const w=WINES[id];const s=SC[w.status];const diff=w.now-w.buy;
+ document.getElementById('s-detalj').innerHTML=`
+  <div class="back" onclick="go('samling','tab-samling');renderList()"><i class="ti ti-arrow-left"></i><span class="muted" style="font-size:14px">Min vinkyl</span></div>
+  <div class="banner" style="background:${s.bg}">
+    <div><div class="lbl" style="color:${s.tx}">${s.word}</div><div class="win" style="color:${s.tx}">Drick ${w.win}</div></div>
+    <i class="ti ti-${s.icon}" style="font-size:26px;color:${s.tx}"></i>
+  </div>
+  <div class="pad" style="padding-top:14px">
+    <div style="font-size:19px;font-weight:600;line-height:1.25">${w.name}</div>
+    <div class="muted" style="font-size:13px;margin-bottom:13px">${w.vint} · ${w.grape}</div>
+    <table class="kv">
+      <tr><td><i class="ti ti-grape" style="font-size:15px;vertical-align:-2px;margin-right:6px"></i>Gård</td><td>${w.gard}</td></tr>
+      <tr><td><i class="ti ti-map-pin" style="font-size:15px;vertical-align:-2px;margin-right:6px"></i>Distrikt</td><td>${w.dist}, ${w.land}</td></tr>
+      <tr><td><i class="ti ti-award" style="font-size:15px;vertical-align:-2px;margin-right:6px"></i>Betyg</td><td>${w.score}</td></tr>
+      <tr><td><i class="ti ti-map-2" style="font-size:15px;vertical-align:-2px;margin-right:6px"></i>Hyllplats</td><td>${w.shelf}</td></tr>
+    </table>
+    <div class="hint" style="font-size:11px;margin-top:14px">Dryckesfönster</div>
+    ${windowBar(w)}
+    <div style="display:flex;gap:9px;margin-top:14px">
+      <div class="metric"><div class="ml">Inköp</div><div class="mv">${w.buy} kr</div></div>
+      <div class="metric"><div class="ml">Marknad nu</div><div class="mv">${w.now} kr <span style="font-size:12px;color:${diff>=0?'var(--green)':'var(--red)'}">${diff>=0?'+':''}${diff}</span></div></div>
+    </div>
+    <div class="qrbox"><i class="ti ti-qrcode"></i><div style="font-size:12px" class="muted">Skanna för restaurangtips för din smakprofil i närheten, vingårdsinfo & recensioner</div></div>
+    <div style="display:flex;gap:9px;margin:14px 0 22px">
+      <button class="btn" style="flex:1" onclick="openConfig(${w.id})"><i class="ti ti-device-tablet"></i>Pusha till display</button>
+      <button class="btn" style="flex:1" onclick="tab('marknad')"><i class="ti ti-arrows-exchange"></i>Marknad</button>
+    </div>
+  </div>`;
+ go('detalj','tab-samling');
+}
+
+function openConfig(id){selId=id;const w=WINES[id];document.getElementById('kf-wine').textContent=w.name+' '+w.vint;renderConfig();go('konfig','tab-samling');}
+function renderConfig(){
+ document.getElementById('kf-fields').innerHTML=fieldDefs.map(f=>`<div class="toggle-row"><span>${f.label}</span><div class="tg${fstate[f.k]?' on':''}" onclick="togField('${f.k}')"><div class="k"></div></div></div>`).join('');
+ const w=WINES[selId],s=SC[w.status];const useColor=fstate.status;const tx=useColor?s.tx:'var(--tx)';const bg=useColor?s.bg:'var(--surface)';const bd=useColor?s.bd:'var(--line2)';const isPrint=dest==='print';
+ let sub=[];if(fstate.gard)sub.push(w.gard);if(fstate.dist)sub.push(w.dist);if(fstate.grape)sub.push(w.grape);
+ let meta=[];
+ if(fstate.score)meta.push(`<i class="ti ti-award" style="font-size:13px;vertical-align:-2px"></i> ${w.score}`);
+ if(fstate.win)meta.push(`<i class="ti ti-calendar" style="font-size:13px;vertical-align:-2px"></i> ${w.win}`);
+ if(fstate.buy)meta.push(`<i class="ti ti-tag" style="font-size:13px;vertical-align:-2px"></i> ${w.buy} kr`);
+ if(fstate.shelf)meta.push(`<i class="ti ti-map-2" style="font-size:13px;vertical-align:-2px"></i> ${w.shelf}`);
+ document.getElementById('kf-preview').innerHTML=`
+  <div style="border:${isPrint?'1px dashed':'2px solid'} ${bd};background:${bg};border-radius:var(--radius-sm);padding:14px 16px;display:flex;align-items:center;gap:12px;min-height:84px">
+    <div style="flex:1">
+      <div style="font-size:15px;font-weight:600;color:${tx}">${w.name} ${w.vint}</div>
+      ${sub.length?`<div style="font-size:12px;color:${tx};opacity:.85;margin-top:1px">${sub.join(' · ')}</div>`:''}
+      ${meta.length?`<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:7px;font-size:11px;color:${tx}">${meta.map(m=>`<span>${m}</span>`).join('')}</div>`:''}
+      ${useColor?`<div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:${tx};margin-top:7px">${s.word}</div>`:''}
+    </div>
+    ${fstate.qr?`<i class="ti ti-qrcode" style="font-size:44px;color:${tx}"></i>`:''}
+  </div>
+  ${isPrint?'<div class="hint" style="font-size:10px;text-align:center;margin-top:6px">Streckad kant = skärlinje för klisterlapp (54 × 25 mm)</div>':''}`;
+ document.getElementById('kf-send-t').textContent=isPrint?'Skriv ut etikett':('Pusha till display på hylla '+w.shelf);
+ document.querySelector('#kf-send i').className=isPrint?'ti ti-printer':'ti ti-send';
+}
+function togField(k){fstate[k]=!fstate[k];renderConfig();}
+
+const MARKET=[
+ {id:0,name:"Barolo Riserva 2016",who:"Samlare i Piemonte",type:"Säljes",price:"1 900 kr",grape:"Nebbiolo · RP 97"},
+ {id:1,name:"Chablis 1er Cru 2021",who:"Samlare i Bourgogne",type:"Bytes",price:"mot vit Bourgogne",grape:"Chardonnay · JS 93"},
+ {id:2,name:"Brunello di Montalcino 2017",who:"Samlare i Toscana",type:"Säljes",price:"2 050 kr",grape:"Sangiovese · RP 95"},
+ {id:3,name:"Côte-Rôtie 2019",who:"Samlare i Skåne",type:"Köpes",price:"upp till 700 kr",grape:"Syrah · RP 93"}
+];
+const TYPECOL={"Säljes":["var(--green)","var(--green-bg)"],"Bytes":["var(--amber)","var(--amber-bg)"],"Köpes":["var(--accent)","var(--accent-bg)"]};
+function renderMarket(){
+ document.getElementById('market').innerHTML=MARKET.map(m=>{const c=TYPECOL[m.type];return `
+  <div class="listing" onclick="openListing(${m.id})">
+    <div class="row-between"><span style="font-size:14px;font-weight:500">${m.name}</span><span class="tag" style="color:${c[0]};background:${c[1]}">${m.type}</span></div>
+    <div class="muted" style="font-size:12px;margin-top:3px">${m.grape}</div>
+    <div class="row-between" style="margin-top:9px"><span class="hint" style="font-size:12px"><i class="ti ti-user-circle" style="font-size:14px;vertical-align:-2px"></i> ${m.who}</span><span style="font-size:13px;font-weight:500">${m.price}</span></div>
+  </div>`;}).join('');
+}
+function openListing(id){const m=MARKET[id];const c=TYPECOL[m.type];
+ document.getElementById('s-listing').innerHTML=`
+  <div class="back" onclick="tab('marknad')"><i class="ti ti-arrow-left"></i><span class="muted" style="font-size:14px">Marknad</span></div>
+  <div class="pad">
+    <span class="tag" style="color:${c[0]};background:${c[1]}">${m.type}</span>
+    <div style="font-size:19px;font-weight:600;margin-top:8px">${m.name}</div>
+    <div class="muted" style="font-size:13px">${m.grape}</div>
+    <table class="kv" style="margin-top:14px">
+      <tr><td>Motpart</td><td>${m.who} (anonym)</td></tr>
+      <tr><td>${m.type==='Köpes'?'Önskat pris':'Pris'}</td><td>${m.price}</td></tr>
+      <tr><td>Förmedling</td><td>Cellaria 2 %</td></tr>
+      <tr><td>Trygghet</td><td>Säker betalning & spårning</td></tr>
+    </table>
+    <div style="display:flex;align-items:center;gap:8px;background:var(--accent-bg);border-radius:var(--radius-sm);padding:11px;margin-top:14px">
+      <i class="ti ti-lock" style="font-size:17px;color:var(--accent)"></i>
+      <span style="font-size:12px;color:var(--accent)">Identiteter hålls anonyma tills affären är bekräftad av båda parter.</span>
+    </div>
+    <button class="btn primary" style="width:100%;margin-top:16px" onclick="showToast('Förfrågan skickad anonymt')"><i class="ti ti-message"></i>Skicka förfrågan</button>
+  </div>`;
+ go('listing','tab-marknad');
+}
+
+function renderPortfolio(){
+ const regions=[["Piemonte & Toscana",84000],["Bourgogne",61000],["Rhône",47000],["Champagne",39000],["Mosel",22000],["Övrigt",59400]];
+ const max=Math.max(...regions.map(r=>r[1]));
+ document.getElementById('regions').innerHTML=regions.map(r=>`
+  <div style="margin-bottom:9px"><div class="row-between" style="font-size:12px"><span>${r[0]}</span><span class="muted">${r[1].toLocaleString('sv-SE')} kr</span></div>
+  <div class="regbar" style="width:${Math.round(r[1]/max*100)}%;margin-top:4px"></div></div>`).join('');
+ const ready=WINES.filter(w=>w.status==='green');
+ document.getElementById('ready').innerHTML=ready.map(w=>`
+  <div class="item" style="border-radius:var(--radius-sm)" onclick="openDetail(${w.id})">
+    <span class="dot" style="background:var(--green)"></span>
+    <div style="flex:1;min-width:0"><div class="iname">${w.name} ${w.vint}</div><div class="isub">${w.gard}</div></div>
+    <div class="iyear">${w.now} kr</div>
+  </div>`).join('');
+}
+
+function deviceTag(w){const s=SC[w.status];return `
+ <div class="device" onclick="openDetail(${w.id})">
+   <div class="screen-in" style="background:${s.bg}">
+     <div>
+       <div style="font-size:12px;font-weight:600;color:${s.tx};line-height:1.2">${w.name} ${w.vint}</div>
+       <div style="font-size:10px;color:${s.tx};opacity:.82;margin-top:1px">${w.gard} · ${w.dist}</div>
+     </div>
+     <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:7px">
+       <div style="font-size:9px;color:${s.tx};line-height:1.35">
+         <div style="text-transform:uppercase;letter-spacing:.04em;font-weight:600">${s.word}</div>
+         <div style="opacity:.85">${w.score} · ${w.win}</div>
+         <div style="opacity:.7">hylla ${w.shelf}</div>
+       </div>
+       <i class="ti ti-qrcode" style="font-size:24px;color:${s.tx}"></i>
+     </div>
+   </div>
+   <div class="clip"></div>
+ </div>`;}
+function renderShelf(){
+ const zones=[
+  {label:"Övre zon · 12 °C — vita, mousserande & dryckesklart",test:w=>w.shelf[0]==='A'},
+  {label:"Nedre zon · 16 °C — röda för lagring",test:w=>w.shelf[0]==='B'}
+ ];
+ let html=`<div class="pad" style="padding-top:14px"><span class="htitle">På hyllan</span><div class="muted" style="font-size:12px;margin-top:2px">E-ink-etiketterna som de ser ut i kylen. Tryck på en för att öppna vinet.</div></div>`;
+ zones.forEach(z=>{const ws=WINES.filter(z.test);if(!ws.length)return;
+   html+=`<div class="shelf"><div class="shelf-label">${z.label}</div><div class="shelf-ledge">${ws.map(w=>`<div style="flex:1;min-width:142px">${deviceTag(w)}</div>`).join('')}</div></div>`;});
+ html+=`<div class="pad" style="padding:16px"><div style="display:flex;align-items:center;gap:8px;background:var(--accent-bg);border-radius:var(--radius-sm);padding:11px"><i class="ti ti-bulb" style="font-size:17px;color:var(--accent)"></i><span style="font-size:11px;color:var(--accent)">Färgen byts automatiskt när ett vin går in i sitt dryckesfönster — rött blir orange blir grönt.</span></div></div><div style="height:10px"></div>`;
+ document.getElementById('s-hylla').innerHTML=html;
+}
+document.querySelectorAll('#chips .chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('#chips .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');filter=c.dataset.f;renderList();});
+document.querySelectorAll('#dest button').forEach(b=>b.onclick=()=>{dest=b.dataset.d;document.querySelectorAll('#dest button').forEach(x=>x.classList.toggle('on',x===b));renderConfig();});
+document.getElementById('kf-send').onclick=()=>{const w=WINES[selId];showToast(dest==='print'?'Etikett skickad till skrivaren':('Pushad till display på hylla '+w.shelf));setTimeout(()=>{openDetail(selId);},700);};
+
+renderList();
+</script>
+</body>
+</html>
